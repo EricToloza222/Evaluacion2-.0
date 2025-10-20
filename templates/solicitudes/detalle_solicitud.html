@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ solicitud.titulo }} - Mesa de Ayuda{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: between; align-items: start; margin-bottom: 1rem;">
+        <div style="flex: 1;">
+            <h1 style="margin-top: 0; color: #2c3e50;">{{ solicitud.titulo }}</h1>
+        </div>
+        <div style="text-align: right;">
+            <a href="{% url 'solicitudes:lista_solicitudes' %}" class="btn">← Volver</a>
+            {% if solicitud.estado != 'cerrada' %}
+                <a href="{% url 'solicitudes:editar_solicitud' solicitud.pk %}" class="btn">✏️ Editar</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Información de la solicitud -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+        <div>
+            <strong>Estado:</strong>
+            <span class="badge estado-{{ solicitud.estado }}">{{ solicitud.get_estado_display }}</span>
+        </div>
+        <div>
+            <strong>Prioridad:</strong>
+            <span class="badge priority-{{ solicitud.prioridad }}">{{ solicitud.get_prioridad_display }}</span>
+        </div>
+        <div>
+            <strong>Categoría:</strong>
+            <span>{{ solicitud.categoria.nombre }}</span>
+        </div>
+        <div>
+            <strong>Creado:</strong>
+            <span>{{ solicitud.fecha_creacion|date:"d/m/Y H:i" }}</span>
+        </div>
+        <div>
+            <strong>Actualizado:</strong>
+            <span>{{ solicitud.fecha_actualizacion|date:"d/m/Y H:i" }}</span>
+        </div>
+    </div>
+
+    <!-- Descripción -->
+    <div style="margin-bottom: 2rem;">
+        <h3>Descripción</h3>
+        <div style="background: #f8f9fa; padding: 1rem; border-radius: 4px; white-space: pre-line;">
+            {{ solicitud.descripcion }}
+        </div>
+    </div>
+
+    <!-- Acciones -->
+    {% if solicitud.estado != 'cerrada' %}
+    <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+        <a href="{% url 'solicitudes:cerrar_solicitud' solicitud.pk %}" class="btn btn-success">✅ Cerrar Solicitud</a>
+        <a href="{% url 'solicitudes:eliminar_solicitud' solicitud.pk %}" class="btn btn-danger">🗑️ Eliminar</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Comentarios -->
+<div class="card">
+    <h3>Comentarios</h3>
+    
+    <!-- Formulario para nuevo comentario -->
+    {% if solicitud.estado != 'cerrada' %}
+    <form method="post" style="margin-bottom: 2rem;">
+        {% csrf_token %}
+        <div style="margin-bottom: 1rem;">
+            <label for="{{ comentario_form.cuerpo.id_for_label }}" style="display: block; margin-bottom: 0.5rem; font-weight: bold;">
+                Agregar Comentario:
+            </label>
+            {{ comentario_form.cuerpo }}
+        </div>
+        <button type="submit" class="btn">💬 Agregar Comentario</button>
+    </form>
+    {% else %}
+    <p style="color: #666; font-style: italic;">Esta solicitud está cerrada. No se pueden agregar nuevos comentarios.</p>
+    {% endif %}
+
+    <!-- Lista de comentarios -->
+    {% if comentarios %}
+        {% for comentario in comentarios %}
+        <div style="border-left: 4px solid #3498db; padding-left: 1rem; margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 0.5rem;">
+                <strong>{{ comentario.autor.username }}</strong>
+                <span style="color: #666; font-size: 0.9rem;">
+                    {{ comentario.creado_en|date:"d/m/Y H:i" }}
+                </span>
+            </div>
+            <div style="white-space: pre-line;">{{ comentario.cuerpo }}</div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p style="color: #666; font-style: italic; text-align: center; padding: 2rem;">
+            No hay comentarios aún. Sé el primero en comentar.
+        </p>
+    {% endif %}
+</div>
+
+<style>
+    .badge {
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        color: white;
+        font-size: 0.8rem;
+        font-weight: bold;
+    }
+
+    .priority-high { background: #e74c3c; }
+    .priority-med { background: #f39c12; }
+    .priority-low { background: #27ae60; }
+
+    .estado-nueva { background: #27ae60; }
+    .estado-en_progreso { background: #f39c12; }
+    .estado-cerrada { background: #95a5a6; }
+
+    textarea {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 1rem;
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    textarea:focus {
+        outline: none;
+        border-color: #3498db;
+        box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+    }
+</style>
+{% endblock %}

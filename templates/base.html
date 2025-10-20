@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Mesa de Ayuda - INACAP{% endblock %}</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0; 
+            padding: 0; 
+            background-color: #f5f5f5;
+        }
+        .header { 
+            background: #2c3e50; 
+            color: white; 
+            padding: 1rem 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .nav { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        .nav-links a { 
+            color: white; 
+            margin-left: 1.5rem; 
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        .nav-links a:hover { 
+            background-color: #34495e;
+        }
+        .messages { 
+            max-width: 1200px;
+            margin: 1rem auto;
+            padding: 0 2rem;
+        }
+        .success { 
+            background: #d4edda; 
+            color: #155724; 
+            padding: 0.75rem;
+            border: 1px solid #c3e6cb;
+            border-radius: 4px;
+        }
+        .error { 
+            background: #f8d7da; 
+            color: #721c24; 
+            padding: 0.75rem;
+            border: 1px solid #f5c6cb;
+            border-radius: 4px;
+        }
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+            padding: 0.75rem;
+            border: 1px solid #ffeaa7;
+            border-radius: 4px;
+        }
+        .content { 
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            min-height: 400px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .btn:hover {
+            background: #2980b9;
+        }
+        .btn-danger {
+            background: #e74c3c;
+        }
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        .btn-success {
+            background: #27ae60;
+        }
+        .btn-success:hover {
+            background: #219a52;
+        }
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            background: white;
+        }
+        /* Estilos de Solicitud */
+        .estado-nueva { background: #e8f5e8; border-left: 4px solid #27ae60; }
+        .estado-en_progreso { background: #fff3cd; border-left: 4px solid #f39c12; }
+        .estado-cerrada { background: #f8f9fa; border-left: 4px solid #95a5a6; }
+
+        /* --- Estilos Añadidos para badges y formularios --- */
+
+        .badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px; /* Borde más redondeado para efecto "píldora" */
+            color: white;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: inline-block;
+            line-height: 1; /* Asegura que el texto esté centrado */
+        }
+
+        .priority-high { background: #e74c3c; }
+        .priority-med { background: #f39c12; }
+        .priority-low { background: #27ae60; }
+
+        .estado-nueva { background: #27ae60; }
+        .estado-en_progreso { background: #f39c12; }
+        .estado-cerrada { background: #95a5a6; }
+
+        /* Estilos para formularios en todas las páginas */
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+            box-sizing: border-box; /* Crucial para que el padding no desborde el 100% de width */
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="nav">
+            <h1>🎓 Mesa de Ayuda INACAP</h1>
+            <div class="nav-links">
+                {% if user.is_authenticated %}
+                    <span>Hola, {{ user.username }}</span>
+                    <a href="{% url 'solicitudes:lista_solicitudes' %}">Mis Solicitudes</a>
+                    <a href="{% url 'solicitudes:crear_solicitud' %}">Nueva Solicitud</a>
+                    <a href="{% url 'usuarios:perfil' %}">Perfil</a>
+                    <a href="{% url 'logout' %}">Cerrar Sesión</a>
+                {% else %}
+                    <a href="{% url 'login' %}">Iniciar Sesión</a>
+                    <a href="{% url 'usuarios:registro' %}">Registrarse</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="messages">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="{{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <div class="content">
+        {% block content %}
+        {% endblock %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Eliminar {{ solicitud.titulo }} - Mesa de Ayuda{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 0 auto; text-align: center;">
+    <div class="card">
+        <h2 style="color: #e74c3c;">🗑️ Eliminar Solicitud</h2>
+        
+        <div style="background: #f8d7da; color: #721c24; padding: 1rem; border-radius: 4px; margin: 1.5rem 0;">
+            <h3 style="margin-top: 0;">¿Estás seguro de que quieres eliminar esta solicitud?</h3>
+            <p style="margin-bottom: 0;">
+                <strong>"{{ solicitud.titulo }}"</strong><br>
+                Esta acción no se puede deshacer.
+            </p>
+        </div>
+
+        <!-- Información de la solicitud -->
+        <div style="text-align: left; background: #f8f9fa; padding: 1rem; border-radius: 4px; margin-bottom: 2rem;">
+            <p><strong>Estado:</strong> 
+                <span class="badge estado-{{ solicitud.estado }}">{{ solicitud.get_estado_display }}</span>
+            </p>
+            <p><strong>Categoría:</strong> {{ solicitud.categoria.nombre }}</p>
+            <p><strong>Creado:</strong> {{ solicitud.fecha_creacion|date:"d/m/Y H:i" }}</p>
+        </div>
+
+        <!-- Formulario de confirmación -->
+        <form method="post" style="margin-bottom: 1rem;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger" style="padding: 0.75rem 2rem;">
+                ✅ Sí, Eliminar Solicitud
+            </button>
+        </form>
+        
+        <a href="{% url 'solicitudes:detalle_solicitud' solicitud.pk %}" class="btn" style="background: #95a5a6;">
+            ❌ Cancelar
+        </a>
+    </div>
+</div>
+
+<style>
+    .badge {
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        color: white;
+        font-size: 0.8rem;
+        font-weight: bold;
+    }
+
+    .estado-nueva { background: #27ae60; }
+    .estado-en_progreso { background: #f39c12; }
+    .estado-cerrada { background: #95a5a6; }
+</style>
+{% endblock %}

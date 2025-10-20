@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}Mis Solicitudes - Mesa de Ayuda{% endblock %}
+
+{% block content %}
+<style>
+    .badge { padding: 0.2rem 0.5rem; border-radius: 3px; color: #fff; }
+    .priority-high { background: #e74c3c; }
+    .priority-med { background: #f39c12; }
+    .priority-low { background: #27ae60; }
+    .estado-nueva { background: #27ae60; }
+    .estado-en_progreso { background: #f39c12; }
+    .estado-cerrada { background: #95a5a6; }
+</style>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h2>Mis Solicitudes</h2>
+    <a href="{% url 'solicitudes:crear_solicitud' %}" class="btn btn-success">➕ Nueva Solicitud</a>
+</div>
+
+<!-- Filtros -->
+<div class="card" style="background: #f8f9fa;">
+    <h3>Filtrar Solicitudes</h3>
+    <form method="get" style="display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 1rem; align-items: end;">
+        <div>
+            <label for="q">Buscar:</label>
+            <input type="text" name="q" id="q" value="{{ search_query }}" placeholder="Buscar en títulos..." 
+                   style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+        </div>
+        
+        <div>
+            <label for="estado">Estado:</label>
+            <select name="estado" id="estado" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+                <option value="">Todos los estados</option>
+                <option value="nueva" {% if estado_filter == 'nueva' %}selected{% endif %}>Nueva</option>
+                <option value="en_progreso" {% if estado_filter == 'en_progreso' %}selected{% endif %}>En Progreso</option>
+                <option value="cerrada" {% if estado_filter == 'cerrada' %}selected{% endif %}>Cerrada</option>
+            </select>
+        </div>
+        
+        <div>
+            <label for="categoria">Categoría:</label>
+            <select name="categoria" id="categoria" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+                <option value="">Todas las categorías</option>
+                {% for categoria in categorias %}
+                    <option value="{{ categoria.id }}" {% if categoria_filter == categoria.id|stringformat:"i" %}selected{% endif %}>
+                        {{ categoria.nombre }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div>
+            <button type="submit" class="btn">🔍 Filtrar</button>
+            <a href="{% url 'solicitudes:lista_solicitudes' %}" class="btn" style="background: #95a5a6;">🔄 Limpiar</a>
+        </div>
+    </form>
+</div>
+
+<!-- Lista de Solicitudes -->
+{% if page_obj %}
+    {% for solicitud in page_obj %}
+        <div class="card estado-{{ solicitud.estado }}">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div style="flex: 1;">
+                    <h3 style="margin-top: 0;">
+                        <a href="{% url 'solicitudes:detalle_solicitud' solicitud.pk %}" 
+                           style="text-decoration: none; color: #2c3e50;">
+                            {{ solicitud.titulo }}
+                        </a>
+                    </h3>
+                    <p style="color: #666; margin: 0.5rem 0;">{{ solicitud.descripcion|truncatewords:30 }}</p>
+                    
+                    <div style="display: flex; gap: 1rem; margin-top: 1rem; font-size: 0.9rem;">
+                        <span><strong>Categoría:</strong> {{ solicitud.categoria.nombre }}</span>
+                        <span><strong>Prioridad:</strong>
+                            <span class="badge priority-{{ solicitud.prioridad }}">{{ solicitud.get_prioridad_display }}</span>
+                        </span>
+                        <span><strong>Estado:</strong>
+                            <span class="badge estado-{{ solicitud.estado }}">{{ solicitud.get_estado_display }}</span>
+                        </span>
+                    </div>
+                </div>
+                
+                <div style="text-align: right;">
+                    <div style="color: #666; font-size: 0.9rem;">
+                        Creado: {{ solicitud.fecha_creacion|date:"d/m/Y H:i" }}
+                    </div>
+                    <div style="margin-top: 0.5rem;">
+                        <a href="{% url 'solicitudes:detalle_solicitud' solicitud.pk %}" class="btn">👁️ Ver</a>
+                        {% if solicitud.estado != 'cerrada' %}
+                            <a href="{% url 'solicitudes:editar_solicitud' solicitud.pk %}" class="btn">✏️ Editar</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+
+    <!-- Paginación -->
+    {% if page_obj.has_other_pages %}
+    <div style="display: flex; justify-content: center; margin-top: 2rem;">
+        <div style="display: flex; gap: 0.5rem;">
+            {% if page_obj.has_previous %}
+                <a href="?page=1{% if search_query %}&q={{ search_query }}{% endif %}{% if estado_filter %}&estado={{ estado_filter }}{% endif %}{% if categoria_filter %}&categoria={{ categoria_filter }}{% endif %}" class="btn">« Primera</a>
+                <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if estado_filter %}&estado={{ estado_filter }}{% endif %}{% if categoria_filter %}&categoria={{ categoria_filter }}{% endif %}" class="btn">‹ Anterior</a>
+            {% endif %}
+
+            <span style="padding: 0.5rem 1rem; background: #3498db; color: white; border-radius: 4px;">
+                Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if estado_filter %}&estado={{ estado_filter }}{% endif %}{% if categoria_filter %}&categoria={{ categoria_filter }}{% endif %}" class="btn">Siguiente ›</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&q={{ search_query }}{% endif %}{% if estado_filter %}&estado={{ estado_filter }}{% endif %}{% if categoria_filter %}&categoria={{ categoria_filter }}{% endif %}" class="btn">Última »</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+{% else %}
+    <div class="card" style="text-align: center; padding: 3rem;">
+        <h3>No hay solicitudes</h3>
+        <p>No has creado ninguna solicitud todavía.</p>
+        <a href="{% url 'solicitudes:crear_solicitud' %}" class="btn btn-success">Crear mi primera solicitud</a>
+    </div>
+{% endif %}
+{% endblock %}
